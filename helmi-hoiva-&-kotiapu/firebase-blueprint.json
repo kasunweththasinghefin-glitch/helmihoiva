@@ -1,0 +1,182 @@
+{
+  "entities": {
+    "users": {
+      "title": "User",
+      "description": "User profile with role information.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "staff", "customer"] },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "bookings": {
+      "title": "Booking",
+      "description": "Service booking request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "address": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" },
+        "notes": { "type": "string" },
+        "language": { "type": "string", "enum": ["fi", "en"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected", "assigned", "completed"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid"] },
+        "assignedStaffId": { "type": "string" },
+        "staffSalary": { "type": "number" },
+        "review": {
+          "type": "object",
+          "properties": {
+            "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "comment": { "type": "string" },
+            "createdAt": { "type": "string", "format": "date-time" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "phone", "email", "address", "serviceType", "date", "time", "status"]
+    },
+    "staffProfiles": {
+      "title": "Staff Profile",
+      "description": "Profile information for staff members.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "experience": { "type": "string" },
+        "finnishSkill": { "type": "string", "enum": ["basic", "intermediate", "fluent", "native"] },
+        "availability": { "type": "string" }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "services": {
+      "title": "Service",
+      "description": "Available services and prices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "object" },
+        "description": { "type": "object" },
+        "price": { "type": "number" },
+        "unit": { "type": "string" }
+      },
+      "required": ["name", "price"]
+    },
+    "invoices": {
+      "title": "Invoice",
+      "description": "Legally compliant Finnish invoices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "bookingId": { "type": "string" },
+        "invoiceDate": { "type": "string", "format": "date" },
+        "dueDate": { "type": "string", "format": "date" },
+        "paymentTerms": { "type": "string" },
+        "customerDetails": {
+          "type": "object",
+          "properties": {
+            "fullName": { "type": "string" },
+            "address": { "type": "string" },
+            "phone": { "type": "string" },
+            "email": { "type": "string" }
+          }
+        },
+        "serviceDetails": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "date": { "type": "string" },
+              "quantity": { "type": "number" },
+              "unitPrice": { "type": "number" },
+              "subtotal": { "type": "number" }
+            }
+          }
+        },
+        "vatPercentage": { "type": "number" },
+        "vatAmount": { "type": "number" },
+        "totalExclVat": { "type": "number" },
+        "totalInclVat": { "type": "number" },
+        "iban": { "type": "string" },
+        "bic": { "type": "string" },
+        "referenceNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "sent", "paid", "overdue"] },
+        "notes": { "type": "string" },
+        "eligibleForKotitalousvahennys": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["invoiceNumber", "invoiceDate", "dueDate", "totalInclVat", "status"]
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "App-wide settings like hero image URL and logo.",
+      "type": "object",
+      "properties": {
+        "heroImageUrl": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "companyName": { "type": "string" }
+      }
+    },
+    "staff_invites": {
+      "title": "Staff Invite",
+      "description": "Pre-authorized staff emails with profile details.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "experience": { "type": "string" },
+        "finnishSkill": { "type": "string", "enum": ["basic", "intermediate", "fluent", "native"] },
+        "photoUrl": { "type": "string" },
+        "role": { "type": "string", "enum": ["staff", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User profile data."
+    },
+    "/bookings/{bookingId}": {
+      "schema": "bookings",
+      "description": "Booking requests."
+    },
+    "/staffProfiles/{staffId}": {
+      "schema": "staffProfiles",
+      "description": "Staff profile details."
+    },
+    "/services/{serviceId}": {
+      "schema": "services",
+      "description": "Service definitions."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "invoices",
+      "description": "Invoice records."
+    },
+    "/settings/{settingId}": {
+      "schema": "settings",
+      "description": "App settings."
+    },
+    "/staff_invites/{email}": {
+      "schema": "staff_invites",
+      "description": "Pre-authorized staff emails."
+    },
+    "/counters/{counterId}": {
+      "schema": "object",
+      "description": "Sequential counters for invoice numbers."
+    }
+  }
+}
